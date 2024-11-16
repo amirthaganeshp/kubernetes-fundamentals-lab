@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web-api
+description: Starter Helm chart for a hardened stateless Python API service
+type: application
+version: 0.1.0
+appVersion: "1.2.0"
