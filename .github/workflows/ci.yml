@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-validate-and-render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync
+      - name: Lint Python with ruff
+        run: uv run ruff check .
+      - name: Run pytest
+        run: uv run pytest -v
+      - name: Install kubeconform and helm
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar -xz -C /usr/local/bin kubeconform
+          curl -sSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      - name: Validate core and scaling manifests with kubeconform
+        run: |
+          kubeconform -strict -summary 01_pods_deployments_services/ 02_scaling_jobs_and_state/
+      - name: Render and validate Kustomize overlays
+        run: |
+          kubectl kustomize 03_kustomize_overlays/overlays/dev | kubeconform -strict -summary -
+          kubectl kustomize 03_kustomize_overlays/overlays/prod | kubeconform -strict -summary -
+      - name: Lint and template Helm chart
+        run: |
+          helm lint 04_helm_chart_basics/charts/web-api
+          helm template demo 04_helm_chart_basics/charts/web-api | kubeconform -strict -summary -
