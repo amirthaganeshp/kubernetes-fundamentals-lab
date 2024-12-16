@@ -7,7 +7,7 @@ Hands-on Kubernetes fundamentals covering core workload manifests, autoscaling &
 | Module | Contents | Focus |
 |---|---|---|
 | `00_kubectl_commands_basics` | [README.md](00_kubectl_commands_basics/README.md) | Core `kubectl`, `kustomize`, and `helm` CLI cheat sheet |
-| `01_pods_deployments_services` | `namespace.yaml`, `configmap-secret.yaml`, `deployment.yaml`, `service.yaml`, `ingress.yaml` | Non-root `securityContext`, probes, resource bounds, `ClusterIP`, `Ingress` |
+| `01_pods_deployments_services` | `00_namespace_and_config.yaml`, `01_pod.yaml`, `02_replicaset.yaml`, `03_deployment.yaml`, `04_deployment_rollout_update.yaml`, `05_services.yaml`, `06_ingress.yaml` + [README.md](01_pods_deployments_services/README.md) | Ordered progression: Pod → ReplicaSet → Deployment → Rollout/Update → Rollback → Services & Ingress |
 | `02_scaling_jobs_and_state` | `hpa.yaml`, `cronjob.yaml`, `statefulset-pvc.yaml` | `autoscaling/v2` HPA, `batch/v1` `CronJob`, `StatefulSet` with `volumeClaimTemplates` |
 | `03_kustomize_overlays` | `base/`, `overlays/dev/`, `overlays/prod/` | Environment-specific replica and resource patches with Kustomize |
 | `04_helm_chart_basics` | `charts/web-api/` | Parameterized `Chart.yaml`, `values.yaml`, and Go template manifests |

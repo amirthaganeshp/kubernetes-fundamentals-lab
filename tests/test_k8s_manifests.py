@@ -27,6 +27,25 @@ def test_all_manifests_pass_policy_audit() -> None:
     assert audit_mod.main(["--root", str(ROOT)]) == 0
 
 
+def test_ordered_workload_progression_manifests() -> None:
+    base = ROOT / "01_pods_deployments_services"
+    pod = yaml.safe_load((base / "01_pod.yaml").read_text(encoding="utf-8"))
+    rs = yaml.safe_load((base / "02_replicaset.yaml").read_text(encoding="utf-8"))
+    dep_v1 = yaml.safe_load((base / "03_deployment.yaml").read_text(encoding="utf-8"))
+    dep_v2 = yaml.safe_load(
+        (base / "04_deployment_rollout_update.yaml").read_text(encoding="utf-8")
+    )
+    svcs = list(yaml.safe_load_all((base / "05_services.yaml").read_text(encoding="utf-8")))
+
+    assert pod["kind"] == "Pod"
+    assert rs["kind"] == "ReplicaSet"
+    assert dep_v1["kind"] == "Deployment"
+    assert dep_v1["spec"]["strategy"]["type"] == "RollingUpdate"
+    assert dep_v1["spec"]["template"]["spec"]["containers"][0]["image"].endswith(":1.2.0")
+    assert dep_v2["spec"]["template"]["spec"]["containers"][0]["image"].endswith(":1.3.0")
+    assert [s["spec"]["type"] for s in svcs] == ["ClusterIP", "NodePort", "LoadBalancer"]
+
+
 def test_kustomize_overlays_differ_in_replicas_and_namespace() -> None:
     dev_kust = yaml.safe_load(
         (ROOT / "03_kustomize_overlays/overlays/dev/kustomization.yaml").read_text(encoding="utf-8")

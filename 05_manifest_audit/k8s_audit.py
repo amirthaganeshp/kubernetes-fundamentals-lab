@@ -8,35 +8,29 @@ from typing import Any
 
 import yaml
 
-WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "CronJob", "Job"}
+WORKLOAD_KINDS = {"Pod", "ReplicaSet", "Deployment", "StatefulSet", "DaemonSet", "CronJob", "Job"}
+
+
+def _pod_spec(doc: dict[str, Any]) -> dict[str, Any]:
+    kind = doc.get("kind")
+    spec = doc.get("spec") or {}
+    if kind == "Pod":
+        return dict(spec)
+    if kind == "CronJob":
+        return dict(
+            ((spec.get("jobTemplate") or {}).get("spec") or {})
+            .get("template", {})
+            .get("spec", {})
+        )
+    return dict((spec.get("template") or {}).get("spec") or {})
 
 
 def _iter_containers(doc: dict[str, Any]) -> list[dict[str, Any]]:
-    kind = doc.get("kind")
-    spec = doc.get("spec") or {}
-    if kind == "CronJob":
-        pod_spec = (
-            ((spec.get("jobTemplate") or {}).get("spec") or {})
-            .get("template", {})
-            .get("spec", {})
-        )
-    else:
-        pod_spec = (spec.get("template") or {}).get("spec") or {}
-    return list(pod_spec.get("containers") or [])
+    return list(_pod_spec(doc).get("containers") or [])
 
 
 def _pod_security_context(doc: dict[str, Any]) -> dict[str, Any]:
-    kind = doc.get("kind")
-    spec = doc.get("spec") or {}
-    if kind == "CronJob":
-        pod_spec = (
-            ((spec.get("jobTemplate") or {}).get("spec") or {})
-            .get("template", {})
-            .get("spec", {})
-        )
-    else:
-        pod_spec = (spec.get("template") or {}).get("spec") or {}
-    return dict(pod_spec.get("securityContext") or {})
+    return dict(_pod_spec(doc).get("securityContext") or {})
 
 
 def audit_manifest(path: Path) -> list[str]:
@@ -80,7 +74,7 @@ def audit_manifest(path: Path) -> list[str]:
                     findings.append(
                         f"{path.name}: container '{ctr.get('name')}' must set runAsNonRoot"
                     )
-                if kind in {"Deployment", "StatefulSet"} and (
+                if kind in {"Pod", "ReplicaSet", "Deployment", "StatefulSet"} and (
                     "livenessProbe" not in ctr or "readinessProbe" not in ctr
                 ):
                     findings.append(

@@ -1,3 +1,4 @@
+# Step 4: Rollout & Update v2 (apply after 03_deployment.yaml to trigger zero-downtime rollout)
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -5,8 +6,17 @@ metadata:
   namespace: k8s-lab
   labels:
     app: web-api
+  annotations:
+    kubernetes.io/change-cause: "Rolling update to web-api:1.3.0"
 spec:
-  replicas: 2
+  replicas: 3
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 300
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: web-api
@@ -14,6 +24,7 @@ spec:
     metadata:
       labels:
         app: web-api
+        version: "1.3.0"
     spec:
       securityContext:
         runAsNonRoot: true
@@ -22,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web-api
-          image: ghcr.io/amirthaganeshp/web-api:1.2.0
+          image: ghcr.io/amirthaganeshp/web-api:1.3.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
