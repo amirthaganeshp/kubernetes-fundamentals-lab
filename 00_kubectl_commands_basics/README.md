@@ -1,44 +1,57 @@
-# Kubernetes (`kubectl`, `kustomize`, `helm`) Commands Basics
+# 00 · Kubernetes Cluster & Manifest Anatomy + `kubectl` Basics
 
-Quick-reference guide to core Kubernetes CLI commands for inspecting clusters, applying manifests, debugging pods, and managing Kustomize/Helm releases.
+Start here before `01_pods_deployments_services`. This guide explains Kubernetes cluster architecture, the 4-section anatomy of every YAML manifest, how workloads layer from Pod → ReplicaSet → Deployment → Rollout/Rollback → Services, and provides a copy-ready `manifest_template.yaml`.
 
-## 1. Contexts, Namespaces & Inspection
+---
 
-| Command | Example | Purpose |
-|---|---|---|
-| `kubectl config` | `kubectl config get-contexts` / `use-context kind-dev` | View or switch cluster contexts |
-| `kubectl get` | `kubectl get pods,svc,deploy -n k8s-lab -o wide` | List workloads with node/IP details |
-| `kubectl describe` | `kubectl describe pod web-api-xyz -n k8s-lab` | View events, probe failures, and scheduling details |
-| `kubectl events` | `kubectl get events -n k8s-lab --sort-by=.lastTimestamp` | Inspect chronological namespace events |
-| `kubectl top` | `kubectl top pods -n k8s-lab` | View live pod CPU/memory consumption |
-| `kubectl explain` | `kubectl explain deployment.spec.strategy` | Print built-in API schema docs |
+## 1. Anatomy of a Kubernetes Cluster & YAML Manifest
 
-## 2. Applying, Scaling & Rollouts
+### Cluster Architecture
+```text
+Control Plane                              Worker Node(s)
+├── kube-apiserver (REST / YAML gateway)   ├── kubelet (runs/monitors Pods)
+├── etcd (cluster state store)             ├── kube-proxy (Service IP/port rules)
+├── kube-scheduler (picks node for Pods)   └── Container Runtime (containerd)
+└── controller-manager (Deployment/RS loops)    └── Pods -> Containers
+```
 
-| Command | Example | Purpose |
-|---|---|---|
-| `kubectl apply` | `kubectl apply -f 01_pods_deployments_services/` | Declaratively create/update manifests |
-| `kubectl diff` | `kubectl diff -f 01_pods_deployments_services/` | Preview server-side changes before applying |
-| `kubectl rollout` | `kubectl rollout status deploy/web-api -n k8s-lab` | Watch rollout progress until ready |
-| `kubectl undo` | `kubectl rollout undo deploy/web-api -n k8s-lab` | Roll back to previous ReplicaSet revision |
-| `kubectl scale` | `kubectl scale deploy/web-api --replicas=3 -n k8s-lab` | Imperatively adjust replica count |
-| `kubectl delete` | `kubectl delete -f 01_pods_deployments_services/` | Tear down manifest resources |
+### Anatomy of Any Kubernetes YAML Manifest
+Every Kubernetes resource has **4 top-level keys**:
 
-## 3. Logs, Exec & Port-Forwarding
+```yaml
+apiVersion: apps/v1     # 1. API group & version (v1, apps/v1, networking.k8s.io/v1)
+kind: Deployment        # 2. Resource type (Pod, ReplicaSet, Deployment, Service, Ingress)
+metadata:               # 3. Identity: name, namespace, labels, annotations
+  name: web-api
+  namespace: k8s-lab
+spec:                   # 4. Desired state (replicas, selector, pod template, ports)
+  replicas: 2
+  ...
+```
 
-| Command | Example | Purpose |
-|---|---|---|
-| `kubectl logs` | `kubectl logs -f deploy/web-api -n k8s-lab --tail=50` | Tail logs from Deployment pods |
-| `kubectl logs -p` | `kubectl logs -p web-api-xyz -n k8s-lab` | Inspect logs from previous crashed container |
-| `kubectl exec` | `kubectl exec -it deploy/web-api -n k8s-lab -- sh` | Open shell inside a running pod |
-| `kubectl port-forward` | `kubectl port-forward svc/web-api 8080:80 -n k8s-lab` | Tunnel local port to a cluster Service |
+### Workload Progression (Why Each Layer Exists)
+1. **Pod** (`01_pod.yaml`) — smallest deployable unit; ephemeral (not recreated if deleted).
+2. **ReplicaSet** (`02_replicaset.yaml`) — maintains `N` identical Pods via `selector.matchLabels`.
+3. **Deployment** (`03_deployment.yaml`) — manages ReplicaSets for declarative **rolling updates** and **rollbacks**.
+4. **Rollout / Update / Rollback** (`04_deployment_rollout_update.yaml`) — zero-downtime image upgrade (`maxSurge`/`maxUnavailable`) and instant `kubectl rollout undo`.
+5. **Service** (`05_services.yaml`) — stable virtual IP & DNS name across ephemeral Pod IPs (`ClusterIP`, `NodePort`, `LoadBalancer`).
 
-## 4. Kustomize & Helm
+---
 
-| Command | Example | Purpose |
-|---|---|---|
-| `kubectl kustomize` | `kubectl kustomize 03_kustomize_overlays/overlays/prod` | Render final YAML without applying |
-| `kubectl apply -k` | `kubectl apply -k 03_kustomize_overlays/overlays/dev` | Apply a Kustomize overlay |
-| `helm lint` | `helm lint 04_helm_chart_basics/charts/web-api` | Validate Helm chart structure and templates |
-| `helm template` | `helm template demo 04_helm_chart_basics/charts/web-api` | Render Helm templates locally |
-| `helm upgrade` | `helm upgrade --install demo ./charts/web-api -n k8s-lab --create-namespace` | Install or upgrade a release idempotently |
+## 2. Core `kubectl`, `kustomize` & `helm` Cheat Sheet
+
+| Task | Command |
+|---|---|
+| Inspect cluster & pods | `kubectl get pods,rs,deploy,svc -n k8s-lab -o wide` |
+| Debug failing pod | `kubectl describe pod <name> -n k8s-lab` & `kubectl logs -p <name> -n k8s-lab` |
+| Apply / diff YAML | `kubectl diff -f file.yaml` → `kubectl apply -f file.yaml` |
+| Watch rollout & history | `kubectl rollout status deploy/web-api -n k8s-lab` / `rollout history` |
+| Roll back bad release | `kubectl rollout undo deploy/web-api --to-revision=1 -n k8s-lab` |
+| Port-forward locally | `kubectl port-forward svc/web-api 8080:80 -n k8s-lab` |
+| Render Kustomize / Helm | `kubectl kustomize overlays/prod` / `helm lint charts/web-api` |
+
+---
+
+## 3. Starter Manifest Template
+
+Copy [manifest_template.yaml](manifest_template.yaml) when creating a new hardened `Deployment` + `Service` pair.
