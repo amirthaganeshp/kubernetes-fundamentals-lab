@@ -18,6 +18,7 @@ function renderK8s() {
   document.getElementById('k8sCmd').textContent = st.cmd;
 }
 
+const REPO = 'https://github.com/amirthaganeshp/kubernetes-fundamentals-lab/tree/main';
 const MODS = [
   ['00_kubectl_commands_basics', '4-part YAML anatomy, kubectl cheat sheet & template'],
   ['01_pods_deployments_services', '00_namespace -> 01_pod -> 02_rs -> 03_dep -> 04_rollout -> 05_svc -> 06_ingress'],
@@ -26,6 +27,6 @@ const MODS = [
   ['04_helm_chart_basics', 'Parameterized Chart.yaml + values.yaml + templates'],
   ['05_manifest_audit', 'k8s_audit.py checking probes, limits & runAsNonRoot'],
 ];
-document.getElementById('modGrid').innerHTML = MODS.map(([m, d]) => `<div class="card"><strong>${m}</strong><span>${d}</span></div>`).join('');
+document.getElementById('modGrid').innerHTML = MODS.map(([m, d]) => `<a class="card" href="${REPO}/${m}" target="_blank" rel="noopener"><strong>${m} ↗</strong><span>${d}</span></a>`).join('');
 
 renderK8s();
