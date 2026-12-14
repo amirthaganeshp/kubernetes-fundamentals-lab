@@ -2,6 +2,8 @@
 
 Hands-on Kubernetes fundamentals covering core workload manifests, autoscaling & stateful storage, `Kustomize` `dev`/`prod` overlays, a starter `Helm` chart, automated manifest policy checks, and `kubeconform` + `helm lint` CI.
 
+**Live Interactive Visual Lab:** https://amirthaganeshp.github.io/kubernetes-fundamentals-lab/
+
 ## Modules
 
 | Module | Contents | Focus |

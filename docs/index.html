@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kubernetes Fundamentals Lab | Interactive Cluster Simulator</title>
+  <meta name="description" content="Interactive visual progression from Pod -> ReplicaSet -> Deployment -> Rollout Update -> Rollback -> Services & Ingress, plus HPA, Kustomize & Helm manifests.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-group">
+        <a class="back-link" href="https://amirthaganeshp.github.io/">← Portfolio</a>
+        <span class="sep">/</span>
+        <span class="brand-title">Kubernetes Fundamentals Lab</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/kubernetes-fundamentals-lab" target="_blank" rel="noopener">GitHub Repo →</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Pod → ReplicaSet → Deployment → Rollout → Rollback → Services</p>
+      <h1>Kubernetes Fundamentals Visually Explained</h1>
+      <p class="lead">
+        Interactive visualizer matching the ordered YAML ladder in <code>01_pods_deployments_services/</code>, plus <code>ClusterIP</code>/<code>Ingress</code> routing, HPA autoscaling, Kustomize overlays &amp; Helm charts.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="sec-head">
+        <h2>0. Ordered Workload Lifecycle: Pod → ReplicaSet → Deployment → Rollout → Rollback</h2>
+        <p>Step through each manifest in <code>01_pods_deployments_services/</code> to observe ReplicaSet pod management and zero-downtime updates.</p>
+      </div>
+      <div id="k8sSteps" class="seg-buttons"></div>
+      <div id="podsStage" class="pods-row"></div>
+      <div id="k8sCmd" class="term"></div>
+    </section>
+
+    <section class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>1. Service &amp; Ingress Traffic Flow</h2>
+          <p><code>05_services.yaml</code> + <code>06_ingress.yaml</code> load-balance client requests via label selectors.</p>
+        </div>
+        <div class="term">Client HTTPS
+   ↓
+Ingress (/api → web-api-svc:80)
+   ↓
+ClusterIP Service (selector: app=web-api)
+   ↓ round-robin across Ready endpoints
+Pods [web-api-v1 / web-api-v2 :8080]</div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-head">
+          <h2>2. All Lab Modules (<code>kubeconform</code> + <code>helm lint</code>)</h2>
+        </div>
+        <div id="modGrid" class="card-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Built from <a href="https://github.com/amirthaganeshp/kubernetes-fundamentals-lab" target="_blank" rel="noopener">kubernetes-fundamentals-lab</a> · Amirtha Ganesh Pugazhendhi</span>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
