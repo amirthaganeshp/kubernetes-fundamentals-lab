@@ -1,19 +1,23 @@
-# Kubernetes Fundamentals Lab
+# Kubernetes Fundamentals Lab — Visual Reference & Manifest Playbook
 
-Hands-on Kubernetes fundamentals covering core workload manifests, autoscaling & stateful storage, `Kustomize` `dev`/`prod` overlays, a starter `Helm` chart, automated manifest policy checks, and `kubeconform` + `helm lint` CI.
+Visually explained, segmented Kubernetes guides paired with `kubeconform`-validated & `helm lint`-tested YAML manifests covering the ordered workload progression (`Pod → ReplicaSet → Deployment → Rollout → Rollback → Services → Ingress`), autoscaling (`HPA`, `CronJob`, `StatefulSet`), `Kustomize`, `Helm`, and policy audits.
 
 **Live Interactive Visual Lab:** https://amirthaganeshp.github.io/kubernetes-fundamentals-lab/
 
-## Modules
+---
 
-| Module | Contents | Focus |
+## Segmented Curriculum (Visual `.md` Guides + Validated YAML)
+
+| Module | Topic Guides (`.md`) | Manifests & Code |
 |---|---|---|
-| `00_kubectl_commands_basics` | [README.md](00_kubectl_commands_basics/README.md), [manifest_template.yaml](00_kubectl_commands_basics/manifest_template.yaml) | K8s cluster & 4-part YAML anatomy, `kubectl`/`kustomize`/`helm` cheat sheet & template |
-| `01_pods_deployments_services` | `00_namespace_and_config.yaml`, `01_pod.yaml`, `02_replicaset.yaml`, `03_deployment.yaml`, `04_deployment_rollout_update.yaml`, `05_services.yaml`, `06_ingress.yaml` + [README.md](01_pods_deployments_services/README.md) | Ordered progression: Pod → ReplicaSet → Deployment → Rollout/Update → Rollback → Services & Ingress |
-| `02_scaling_jobs_and_state` | `hpa.yaml`, `cronjob.yaml`, `statefulset-pvc.yaml` | `autoscaling/v2` HPA, `batch/v1` `CronJob`, `StatefulSet` with `volumeClaimTemplates` |
-| `03_kustomize_overlays` | `base/`, `overlays/dev/`, `overlays/prod/` | Environment-specific replica and resource patches with Kustomize |
-| `04_helm_chart_basics` | `charts/web-api/` | Parameterized `Chart.yaml`, `values.yaml`, and Go template manifests |
-| `05_manifest_audit` | [k8s_audit.py](05_manifest_audit/k8s_audit.py) | Policy validator enforcing probes, limits, pinned image tags, and `runAsNonRoot` |
+| [`00_kubectl_commands_basics/`](00_kubectl_commands_basics/README.md) | [Cluster Anatomy, 4-Part YAML & `kubectl` Cheat Sheet](00_kubectl_commands_basics/README.md) | [manifest_template.yaml](00_kubectl_commands_basics/manifest_template.yaml) |
+| [`01_pods_deployments_services/`](01_pods_deployments_services/README.md) | [Ordered Progression: Pod → RS → Deployment → Rollout → Service → Ingress](01_pods_deployments_services/README.md) | `00`–`06` YAML files |
+| [`02_scaling_jobs_and_state/`](02_scaling_jobs_and_state/README.md) | [01 `HPA` Autoscaling, `CronJob`s & `StatefulSet` Storage](02_scaling_jobs_and_state/01_hpa_cronjob_and_statefulset.md) | [hpa.yaml](02_scaling_jobs_and_state/hpa.yaml), [cronjob.yaml](02_scaling_jobs_and_state/cronjob.yaml), [statefulset-pvc.yaml](02_scaling_jobs_and_state/statefulset-pvc.yaml) |
+| [`03_kustomize_overlays/`](03_kustomize_overlays/README.md) | [01 Base + `dev`/`prod` Strategic-Merge Overlays](03_kustomize_overlays/01_base_and_environment_overlays.md) | [base/](03_kustomize_overlays/base/kustomization.yaml), [overlays/dev/](03_kustomize_overlays/overlays/dev/kustomization.yaml), [overlays/prod/](03_kustomize_overlays/overlays/prod/kustomization.yaml) |
+| [`04_helm_chart_basics/`](04_helm_chart_basics/README.md) | [01 Helm Chart Anatomy, `values.yaml` & Releases](04_helm_chart_basics/01_helm_chart_anatomy_and_releases.md) | [Chart.yaml](04_helm_chart_basics/charts/web-api/Chart.yaml), [values.yaml](04_helm_chart_basics/charts/web-api/values.yaml) |
+| [`05_manifest_audit/`](05_manifest_audit/README.md) | [01 Probes, Resource Limits & Security Policy Audits](05_manifest_audit/01_policy_auditing_probes_and_security.md) | [k8s_audit.py](05_manifest_audit/k8s_audit.py) |
+
+---
 
 ## Verification
 
