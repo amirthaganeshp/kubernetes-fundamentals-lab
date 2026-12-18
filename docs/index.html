@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kubernetes Fundamentals Lab | Interactive Cluster Simulator</title>
-  <meta name="description" content="Interactive visual progression from Pod -> ReplicaSet -> Deployment -> Rollout Update -> Rollback -> Services & Ingress, plus HPA Autoscaler, kubectl cheat sheet, Kustomize & Helm manifests.">
+  <title>Kubernetes Fundamentals Lab | Architecture, Rollouts &amp; GKE Deep Dive</title>
+  <meta name="description" content="Visual explainer for Kubernetes Core Architecture (Control Plane vs Worker Nodes), Key Objects, Self-Healing/Scaling/Portability, ordered Pod->Deployment->Rollout->Service ladder, HPA Autoscaler, and GKE commands deep dive.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261215">
+  <link rel="stylesheet" href="style.css?v=20261217b">
   <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +17,7 @@
       <div class="brand-group">
         <a class="back-link" href="https://amirthaganeshp.github.io/">← Portfolio</a>
         <span class="sep">/</span>
-        <span class="brand-title">Kubernetes Visual Lab</span>
+        <span class="brand-title">Kubernetes &amp; GKE Visual Lab</span>
       </div>
       <div class="top-actions">
         <a class="btn-outline" href="https://github.com/amirthaganeshp/kubernetes-fundamentals-lab" target="_blank" rel="noopener">GitHub Repo →</a>
@@ -28,24 +28,43 @@
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">Pod → ReplicaSet → Deployment → Rollout → Rollback → Services · Segmented Guides</p>
-      <h1>Kubernetes Fundamentals Visually Explained</h1>
+      <p class="eyebrow">Control Plane vs Worker Nodes · Rollout Ladder · HPA · GKE Deep Dive</p>
+      <h1>Kubernetes &amp; GKE Visually Explained</h1>
       <p class="lead">
-        Step through the ordered YAML progression in <code>01_pods_deployments_services/</code>, simulate <code>HPA</code> autoscaling, switch Service/Ingress traffic routing, search everyday <code>kubectl</code>/<code>helm</code> commands, and browse every folder's visual Markdown guide.
+        Explore <strong>Control Plane (API Server, etcd, Scheduler, Controller Manager)</strong> vs <strong>Worker Nodes (Kubelet, Kube-proxy, Container Runtime)</strong>, Key Objects, Self-Healing &amp; Portability, the ordered YAML ladder, and a full <strong>Google Kubernetes Engine (GKE)</strong> command playbook.
       </p>
       <div class="chap-pills">
-        <a href="#ch0">0. Rollout Ladder</a>
-        <a href="#ch1">1. Services &amp; Ingress</a>
-        <a href="#ch2">2. HPA Autoscaler</a>
-        <a href="#ch3">3. kubectl Reference</a>
-        <a href="#chMods">All 6 Markdown Guides</a>
+        <a href="#chArch">0. Core Architecture &amp; Objects</a>
+        <a href="#ch0">1. Rollout Ladder</a>
+        <a href="#ch1">2. Services &amp; HPA</a>
+        <a href="#chGke">3. GKE Deep Dive</a>
+        <a href="#ch3">4. kubectl &amp; GKE Commands</a>
+        <a href="#chMods">5. All Handbooks</a>
       </div>
+    </section>
+
+    <section id="chArch" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>0. Kubernetes Core Architecture, Key Objects &amp; Why Teams Use It</h2>
+          <p>Click any Control Plane or Worker Node component to inspect its exact cluster responsibility, or browse Key Objects &amp; Benefits.</p>
+        </div>
+        <div id="archTabs" class="seg-buttons"></div>
+      </div>
+      <div id="archSvg" class="svg-wrap" style="margin-bottom:10px;"></div>
+      <div id="archInfo" class="card" style="margin-bottom:14px;"></div>
+
+      <div class="row-between" style="margin-bottom:8px;">
+        <h3 style="margin:0;font-size:0.95rem;">Key Declarative Objects &amp; Core Benefits</h3>
+        <div id="kObjTabs" class="seg-buttons" style="margin:0;"></div>
+      </div>
+      <div id="kObjGrid" class="card-grid"></div>
     </section>
 
     <section id="ch0" class="panel section">
       <div class="sec-head">
-        <h2>0. Ordered Workload Lifecycle: Pod → ReplicaSet → Deployment → Rollout → Rollback</h2>
-        <p>Step through each manifest in <code>01_pods_deployments_services/</code> to observe ReplicaSet pod management and zero-downtime updates.</p>
+        <h2>1. Ordered Workload Lifecycle: Pod → ReplicaSet → Deployment → Rollout → Rollback</h2>
+        <p>Step through each manifest in <code>01_pods_deployments_services/</code> to see ReplicaSet pod self-healing and zero-downtime updates.</p>
       </div>
       <div id="k8sSteps" class="seg-buttons"></div>
       <div id="podsStage" class="pods-row"></div>
@@ -55,8 +74,8 @@
     <section class="section two-col">
       <div id="ch1" class="panel">
         <div class="sec-head">
-          <h2>1. Service &amp; Ingress Traffic Router</h2>
-          <p>Switch service exposure types to compare internal DNS (`ClusterIP`), host ports (`NodePort`), Cloud L4 (`LoadBalancer`), and L7 HTTP routing (`Ingress`).</p>
+          <h2>2A. Service &amp; Ingress Traffic Router</h2>
+          <p>Compare internal DNS (<code>ClusterIP</code>), host ports (<code>NodePort</code>), Cloud L4 (<code>LoadBalancer</code>), and L7 HTTP routing (<code>Ingress</code>).</p>
         </div>
         <div id="svcTabs" class="seg-buttons"></div>
         <div id="svcOut" class="term"></div>
@@ -64,8 +83,8 @@
 
       <div id="ch2" class="panel">
         <div class="sec-head">
-          <h2>2. Horizontal Pod Autoscaler (`HPA v2`) Simulator</h2>
-          <p>Formula: <code>desired = ceil(currentReplicas × (actualCPU / target70%))</code> clamped to <code>[min=2, max=10]</code> (`hpa.yaml`).</p>
+          <h2>2B. Horizontal Pod Autoscaler (<code>HPA v2</code>) Simulator</h2>
+          <p>Formula: <code>desired = ceil(currentReplicas × (actualCPU / target70%))</code> clamped to <code>[min=2, max=10]</code>.</p>
         </div>
         <div class="inline-controls">
           <span>Observed CPU Load: <strong id="hpaCpuVal">140%</strong></span>
@@ -76,14 +95,29 @@
       </div>
     </section>
 
+    <section id="chGke" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>3. Double-Click: Google Kubernetes Engine (GKE) Architecture &amp; Commands</h2>
+          <p>Step through GKE cluster creation (Autopilot vs Standard), kubeconfig auth, Artifact Registry pushes, Workload Identity, and Cloud Load Balancing.</p>
+        </div>
+        <div id="gkeTabs" class="seg-buttons"></div>
+      </div>
+      <div id="gkeSvg" class="svg-wrap" style="margin-bottom:10px;"></div>
+      <div class="two-col">
+        <div id="gkeCmd" class="term"></div>
+        <div id="gkeNote" class="card"></div>
+      </div>
+    </section>
+
     <section id="ch3" class="section panel">
       <div class="sec-head row-between">
         <div>
-          <h2>3. Everyday <code>kubectl</code>, <code>kustomize</code> &amp; <code>helm</code> Command Cheat Sheet</h2>
-          <p>Search or filter cluster debugging, rollout, logs/exec, and deployment commands.</p>
+          <h2>4. Everyday <code>kubectl</code>, <code>gcloud container</code>, <code>kustomize</code> &amp; <code>helm</code> Reference</h2>
+          <p>Search or filter cluster debugging, rollout, GKE, and deployment commands.</p>
         </div>
         <div class="inline-controls">
-          <input id="kSearch" type="text" placeholder="Search (rollout, logs, exec, kustomize...)" aria-label="Search kubectl commands">
+          <input id="kSearch" type="text" placeholder="Search (gcloud, rollout, logs, workload...)" aria-label="Search Kubernetes commands">
           <div id="kTabs" class="seg-buttons" style="margin:0;"></div>
         </div>
       </div>
@@ -92,8 +126,7 @@
 
     <section id="chMods" class="section panel">
       <div class="sec-head">
-        <h2>4. All 6 Kubernetes Modules (Visual `.md` Guides + `kubeconform` + `helm lint`)</h2>
-        <p>Click any module card to open its segmented Markdown tutorials and verified YAML manifests on GitHub.</p>
+        <h2>5. Segmented Kubernetes &amp; GKE Handbooks + Verified Manifests (Click to Open on GitHub)</h2>
       </div>
       <div id="modGrid" class="card-grid"></div>
     </section>
@@ -102,6 +135,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/kubernetes-fundamentals-lab" target="_blank" rel="noopener">kubernetes-fundamentals-lab</a> · Amirtha Ganesh Pugazhendhi</span>
   </footer>
-  <script src="app.js?v=20261215" defer></script>
+  <script src="app.js?v=20261217b" defer></script>
 </body>
 </html>
