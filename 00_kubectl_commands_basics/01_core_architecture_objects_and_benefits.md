@@ -22,6 +22,21 @@ flowchart LR
   end
 ```
 
+### Containment Hierarchy (`Cluster ⊃ Worker Nodes ⊃ Pods ⊃ Containers`)
+```mermaid
+flowchart TB
+  subgraph CL["Kubernetes Cluster"]
+    CPB["Control Plane (API Server, etcd, Scheduler, Controller Mgr)"]
+    subgraph N1["Worker Node 1 (kubelet + kube-proxy + containerd)"]
+      P1["Pod: web-api-1 (10.24.1.5)\n[Container: api :8080]"]
+      P2["Pod: redis-0 (10.24.1.8)\n[Container: redis :6379]"]
+    end
+    subgraph N2["Worker Node 2 (kubelet + kube-proxy + containerd)"]
+      P3["Pod: web-api-2 (10.24.2.7)\n[Container: api :8080]"]
+    end
+  end
+```
+
 ### Control Plane (Master) Components
 1. **API Server (`kube-apiserver`):** Single entry point for all `kubectl` commands, dashboard calls, and internal node agents; validates YAML and reads/writes cluster state.
 2. **`etcd`:** Consistent distributed key-value database storing *every* cluster object (`Pods`, `Deployments`, `Secrets`, node health).

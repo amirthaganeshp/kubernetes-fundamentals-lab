@@ -46,6 +46,75 @@ function renderArch() {
   document.getElementById('archInfo').innerHTML = `<strong>${cur.layer} · ${cur.lbl}</strong><span>${cur.desc}</span>`;
 }
 
+// --- 0B. Interactive Cluster -> Nodes -> Pods -> Containers Hierarchy ---
+const CNP_MODES = [
+  {
+    id: 'healthy',
+    lbl: 'Healthy Cluster (3 Nodes)',
+    note: '<strong>1 Cluster → 3 Worker Nodes → 4 Pods:</strong> Scheduler spreads <code>web-api</code> Pods across Node 1, Node 2 &amp; Node 3 so a single VM outage cannot take the app down.',
+    n2Down: false,
+    nodes: [
+      { name: 'Worker Node 1', ip: '10.128.0.11', pods: [{ n: 'web-api-1', ip: '10.24.1.5', c: 'api:8080' }, { n: 'redis-0', ip: '10.24.1.8', c: 'redis:6379' }] },
+      { name: 'Worker Node 2', ip: '10.128.0.12', pods: [{ n: 'web-api-2', ip: '10.24.2.4', c: 'api:8080' }] },
+      { name: 'Worker Node 3', ip: '10.128.0.13', pods: [{ n: 'web-api-3', ip: '10.24.3.7', c: 'api:8080' }] },
+    ],
+  },
+  {
+    id: 'nodedown',
+    lbl: '⚠ Node 2 Crashes (Self-Healing)',
+    note: '<strong>Self-Healing in Action:</strong> Node 2 stopped heartbeating! Controller Manager + Scheduler immediately reschedule <code>web-api-2</code> onto healthy <b>Node 3</b> with zero manual SSH.',
+    n2Down: true,
+    nodes: [
+      { name: 'Worker Node 1', ip: '10.128.0.11', pods: [{ n: 'web-api-1', ip: '10.24.1.5', c: 'api:8080' }, { n: 'redis-0', ip: '10.24.1.8', c: 'redis:6379' }] },
+      { name: 'Worker Node 2 (NotReady)', ip: '10.128.0.12', pods: [] },
+      { name: 'Worker Node 3', ip: '10.128.0.13', pods: [{ n: 'web-api-3', ip: '10.24.3.7', c: 'api:8080' }, { n: 'web-api-2 (Healed)', ip: '10.24.3.9', c: 'api:8080', moved: true }] },
+    ],
+  },
+  {
+    id: 'scale6',
+    lbl: '➕ Scale Deployment (6 Pods)',
+    note: '<strong>Balanced Pod Scheduling:</strong> Scaling <code>replicas: 6</code> causes Scheduler to place 2 Pods per Node across all 3 Worker Nodes automatically.',
+    n2Down: false,
+    nodes: [
+      { name: 'Worker Node 1', ip: '10.128.0.11', pods: [{ n: 'web-api-1', ip: '10.24.1.5', c: 'api:8080' }, { n: 'web-api-4', ip: '10.24.1.9', c: 'api:8080', moved: true }] },
+      { name: 'Worker Node 2', ip: '10.128.0.12', pods: [{ n: 'web-api-2', ip: '10.24.2.4', c: 'api:8080' }, { n: 'web-api-5', ip: '10.24.2.8', c: 'api:8080', moved: true }] },
+      { name: 'Worker Node 3', ip: '10.128.0.13', pods: [{ n: 'web-api-3', ip: '10.24.3.7', c: 'api:8080' }, { n: 'web-api-6', ip: '10.24.3.11', c: 'api:8080', moved: true }] },
+    ],
+  },
+];
+let cnpId = 'healthy';
+function renderCnp() {
+  document.getElementById('cnpTabs').innerHTML = CNP_MODES.map((m) => `<button type="button" class="seg-btn ${m.id === cnpId ? 'active' : ''}" data-id="${m.id}">${m.lbl}</button>`).join('');
+  document.getElementById('cnpTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { cnpId = b.dataset.id; renderCnp(); }));
+  const cur = CNP_MODES.find((m) => m.id === cnpId);
+  const nodeBoxes = cur.nodes.map((nd, idx) => {
+    const x = 22 + idx * 296;
+    const isDown = idx === 1 && cur.n2Down;
+    const stroke = isDown ? '#f472b6' : 'var(--accent-2)';
+    const fill = isDown ? 'rgba(244,114,182,0.08)' : 'rgba(52,211,153,0.07)';
+    const podSvgs = nd.pods.map((p, pi) => {
+      const py = 102 + pi * 52;
+      const pStroke = p.moved ? '#fbbf24' : 'var(--accent)';
+      return `<rect x="${x + 12}" y="${py}" width="256" height="44" rx="7" fill="var(--surface)" stroke="${pStroke}" stroke-width="1.5"/>
+        <text x="${x + 22}" y="${py + 18}" fill="${p.moved ? '#d97706' : 'var(--accent)'}" font-size="11" font-weight="800">Pod: ${p.n}</text>
+        <text x="${x + 22}" y="${py + 34}" fill="var(--muted)" font-size="9.5">IP ${p.ip} · Container [${p.c}]</text>`;
+    }).join('');
+    const downLbl = isDown ? `<text x="${x + 140}" y="150" text-anchor="middle" fill="#f472b6" font-size="11.5" font-weight="800">Node Offline — Pods Evicted</text>` : '';
+    return `<rect x="${x}" y="54" width="280" height="162" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
+      <text x="${x + 12}" y="74" fill="${isDown ? '#f472b6' : 'var(--accent-2)'}" font-size="11.5" font-weight="800">${nd.name}</text>
+      <text x="${x + 12}" y="90" fill="var(--muted)" font-size="9.5">${nd.ip} · kubelet + kube-proxy + containerd</text>
+      ${podSvgs}${downLbl}`;
+  }).join('');
+  document.getElementById('cnpSvg').innerHTML = `<svg viewBox="0 0 920 228">
+    <rect x="6" y="6" width="908" height="216" rx="12" fill="rgba(56,189,248,0.04)" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 3"/>
+    <text x="22" y="28" fill="var(--accent)" font-size="12.5" font-weight="800">KUBERNETES CLUSTER</text>
+    <rect x="215" y="13" width="680" height="28" rx="6" fill="rgba(56,189,248,0.12)" stroke="var(--accent)" stroke-width="1"/>
+    <text x="555" y="31" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">Control Plane (API Server · etcd · Scheduler · Controller Manager) manages all Worker Nodes</text>
+    ${nodeBoxes}
+  </svg>`;
+  document.getElementById('cnpMeta').innerHTML = cur.note;
+}
+
 const K_OBJS = [
   { grp: 'Objects', name: 'Pod', sub: 'Smallest Deployable Unit', desc: 'Wraps 1+ tightly coupled containers sharing network IP and storage volumes.' },
   { grp: 'Objects', name: 'Deployment', sub: 'Stateless Rollout Manager', desc: 'Manages ReplicaSets for zero-downtime rolling updates & instant rollbacks.' },
@@ -199,6 +268,7 @@ const MODS = [
 document.getElementById('modGrid').innerHTML = MODS.map(([m, d, url]) => `<a class="card" href="${url}" target="_blank" rel="noopener"><strong>${m} ↗</strong><span>${d}</span></a>`).join('');
 
 renderArch();
+renderCnp();
 renderKObjs();
 renderK8s();
 renderSvc();
